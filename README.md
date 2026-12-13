@@ -3,7 +3,7 @@
 A modular, Python-based video generation application designed to create animated visual elements and reusable video assets through a simple graphical user interface. The project provides multiple built-in generators, allowing users to produce professional-looking animations without manually editing every frame or working with complex video-editing software.
 
 
-![screenshot](images/img1.png)
+![screenshot](img1.png)
 
 ## Overview
 
