@@ -1,7 +1,3 @@
-# video-generator
-A Python-based video generator toolkit featuring customizable animations, code windows, lower thirds, timers, and text effects. Includes a graphical interface for easy configuration and MP4 rendering.
-
-
 # Video Generator
 
 A modular, Python-based video generation application designed to create animated visual elements and reusable video assets through a simple graphical user interface. The project provides multiple built-in generators, allowing users to produce professional-looking animations without manually editing every frame or working with complex video-editing software.
