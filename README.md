@@ -2,6 +2,9 @@
 
 A modular, Python-based video generation application designed to create animated visual elements and reusable video assets through a simple graphical user interface. The project provides multiple built-in generators, allowing users to produce professional-looking animations without manually editing every frame or working with complex video-editing software.
 
+
+![screenshot](,images/img1.png))
+
 ## Overview
 
 Video Generator is built around a dynamic plugin-style architecture. Instead of having every animation hardcoded into one application, each generator operates as an independent Python module with its own settings, configuration options, and rendering logic.
