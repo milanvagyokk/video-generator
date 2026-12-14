@@ -9,7 +9,7 @@ import math
 import os
 import sys
 
-from PIL import Image, ImageColor, ImageFont
+from PIL import Image, ImageColor, ImageDraw, ImageFont
 
 VIDEO_EXTS = (".mp4", ".webm", ".mov")
 ALPHA_EXTS = (".webm", ".mov")
@@ -32,6 +32,48 @@ def parse_color(value, what="Color"):
 def new_layer(size, color=(255, 255, 255)):
     """Transparent RGBA image that already 'knows' its color (avoids dark edges)."""
     return Image.new("RGBA", size, tuple(color) + (0,))
+
+
+def setting(kind, label, default, group="Settings", **options):
+    """Build one generator setting specification."""
+    spec = {"group": group, "label": label, "type": kind, "default": default}
+    spec.update(options)
+    return spec
+
+
+def font_setting():
+    """Standard font picker shared by generators."""
+    return setting(
+        "path", "Font", "", "Style", mode="open",
+        filetypes=[["Fonts", "*.ttf *.otf *.ttc"]],
+        help="Font file OR a font name like Impact / Arial. Empty = default bold font.",
+    )
+
+
+def save_still(path, image):
+    """Save an image, creating its parent directory when needed."""
+    folder = os.path.dirname(path)
+    if folder:
+        os.makedirs(folder, exist_ok=True)
+    image.save(path)
+
+
+def aa_shape_layer(size, scale=3):
+    """Create a transparent, supersampled layer and its drawing context."""
+    scale = max(1, int(scale))
+    big_size = (int(size[0]) * scale, int(size[1]) * scale)
+    layer = Image.new("RGBA", big_size, (0, 0, 0, 0))
+    return layer, ImageDraw.Draw(layer)
+
+
+def aa_done(layer, size):
+    """Downsample a supersampled layer to its final size."""
+    return layer.resize(size, Image.LANCZOS)
+
+
+def blit(target, source, position):
+    """Alpha-composite one layer onto another at the given position."""
+    target.alpha_composite(source, dest=position)
 
 
 def even(n):
@@ -265,3 +307,21 @@ def finish(writer, extra=""):
     kind = "transparent" if writer.alpha else "bg #%02X%02X%02X" % writer.bg
     print(f"Saved video: {path}  ({writer.count} frames, {writer.count / writer.fps:.1f}s, "
           f"{kind}){extra}")
+
+
+def write_timeline(writer, total, render, key_fn=None):
+    """Render a timeline, repeating frames with adjacent matching keys."""
+    if total <= 0:
+        return
+
+    start = 0
+    previous_key = key_fn(0) if key_fn else 0
+    repeats = 1
+    for i in range(1, total):
+        frame_key = key_fn(i) if key_fn else i
+        if frame_key == previous_key:
+            repeats += 1
+            continue
+        writer.write(render(start), repeat=repeats)
+        start, previous_key, repeats = i, frame_key, 1
+    writer.write(render(start), repeat=repeats)
